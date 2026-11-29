@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>EasyCalc — Growth &amp; Brokerage Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --base-font: 18px;
+    }
+    html {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: var(--base-font);
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.font-normal { --base-font: 16px; }
+    html.font-large { --base-font: 18px; }
+    html.font-xlarge { --base-font: 21px; }
+
+    body {
+      background-color: #e8eef5;
+      color: #0f172a;
+    }
+
+    /* Hide number input spin buttons for cleaner mobile typing */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #f8fafc;
+    }
+
+    .card-press {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .card-press:active {
+      transform: scale(0.985);
+    }
+
+    .view-panel {
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-pop {
+      animation: popFlash 0.28s ease-out;
+    }
+    @keyframes popFlash {
+      0% { transform: scale(0.98); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    /* High-visibility focus ring for accessibility */
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-slate-900">
+
+  <!-- Mobile App Container -->
+  <div class="app-shell max-w-md mx-auto flex flex-col sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-3xl sm:shadow-2xl sm:border sm:border-slate-200 overflow-hidden relative">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-white border-b-2 border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="header-back-btn"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm border border-slate-300 shrink-0"
+          aria-label="Go back to Home"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <div id="header-brand" class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="2.5" />
+              <line x1="8" y1="7" x2="16" y2="7" />
+              <line x1="8" y1="12" x2="10" y2="12" />
+              <line x1="14" y1="12" x2="16" y2="12" />
+              <line x1="8" y1="16" x2="10" y2="16" />
+              <line x1="14" y1="16" x2="16" y2="16" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-title" class="text-lg font-extrabold text-slate-900 leading-tight truncate">EasyCalc</h1>
+            <p id="header-subtitle" class="text-xs font-medium text-slate-600 truncate">Simple &amp; Easy Calculators</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accessible Text Size Toggle -->
+      <button
+        id="font-size-btn"
+        type="button"
+        class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 font-bold text-sm flex items-center gap-1.5 shrink-0"
+        title="Change text size"
+        aria-label="Change text size"
+      >
+        <span class="text-base leading-none font-extrabold">Aa</span>
+        <span id="font-size-label" class="text-xs font-bold">Large</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-5 pb-28 overflow-y-auto">
+
+      <!-- ==================== VIEW 1: HOME ==================== -->
+      <section id="view-home" class="view-panel space-y-5" aria-label="Home Screen">
+        <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm">
+          <h2 class="text-xl font-extrabold text-slate-900">Choose a Calculator</h2>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+            Tap any option below to open it. All numbers calculate automatically as you type.
+          </p>
+        </div>
+
+        <!-- Calculator Card 1: Growth -->
+        <button
+          id="open-growth-btn"
+          type="button"
+          class="card-press w-full text-left bg-white rounded-2xl p-5 border-2 border-emerald-600 shadow-md hover:shadow-lg focus:ring-4 focus:ring-emerald-200 block"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-200">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7h6v6" />
+              </svg>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold border border-emerald-200">
+              Calculator 1
+            </span>
+          </div>
+
+          <h3 class="text-xl font-extrabold text-slate-900 mt-4">Growth &amp; Target</h3>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+            Compare Last Year Base, This Year Target, and Current Achievement.
+          </p>
+
+
+          <div class="mt-4 w-full py-3.5 px-4 rounded-xl bg-emerald-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm">
+            <span>Open Growth Calculator</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </button>
+
+        <!-- Calculator Card 2: Brokerage -->
+        <button
+          id="open-brokerage-btn"
+          type="button"
+          class="card-press w-full text-left bg-white rounded-2xl p-5 border-2 border-blue-600 shadow-md hover:shadow-lg focus:ring-4 focus:ring-blue-200 block"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center shrink-0 border border-blue-200">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19" />
+                <circle cx="7.5" cy="7.5" r="2.5" />
+                <circle cx="16.5" cy="16.5" r="2.5" />
+              </svg>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold border border-blue-200">
+              Calculator 2
+            </span>
+          </div>
+
+          <h3 class="text-xl font-extrabold text-slate-900 mt-4">Brokerage &amp; Premium</h3>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+            Enter Premium and Brokerage as either an <strong>Amount</strong> or a <strong>Percentage (%)</strong>.
+          </p>
+
+
+          <div class="mt-4 w-full py-3.5 px-4 rounded-xl bg-blue-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm">
+            <span>Open Brokerage Calculator</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </button>
+
+        <!-- Helpful Accessibility Tip -->
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-amber-200 text-amber-950 flex items-center justify-center font-extrabold text-sm shrink-0">
+            i
+          </div>
+          <p class="text-sm text-amber-950 leading-relaxed">
+            <strong>Need bigger text?</strong> Tap the <strong>Aa</strong> button in the top-right corner anytime to switch between Normal, Large, and Extra Large text.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: GROWTH CALCULATOR ==================== -->
+      <section id="view-growth" class="view-panel hidden space-y-5" aria-label="Growth and Target Calculator">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Growth Calculator</h2>
+            <p class="text-sm text-slate-600">Enter your numbers below</p>
+          </div>
+          <button
+            id="growth-example-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs shrink-0"
+          >
+            Try Example
+          </button>
+        </div>
+
+        <!-- Inputs Card -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm space-y-4">
+          <!-- Input 1: Base -->
+          <div>
+            <label for="growth-base" class="block text-base font-bold text-slate-900 mb-1">
+              1. Base (Last Year)
+            </label>
+            <p class="text-xs text-slate-600 mb-2">Last year's starting or achieved figure</p>
+            <div class="relative">
+              <input
+                id="growth-base"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="e.g. 100000"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-emerald-600 bg-slate-50 focus:bg-white px-4 py-3.5 pr-12 text-xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
+              />
+              <button
+                type="button"
+                data-clear-target="growth-base"
+                class="clear-field-btn hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg items-center justify-center"
+                aria-label="Clear Base input"
+              >&times;</button>
+            </div>
+          </div>
+
+          <!-- Input 2: Target -->
+          <div>
+            <label for="growth-target" class="block text-base font-bold text-slate-900 mb-1">
+              2. Target (This Year)
+            </label>
+            <p class="text-xs text-slate-600 mb-2">Goal you want to reach this year</p>
+            <div class="relative">
+              <input
+                id="growth-target"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="e.g. 125000"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-emerald-600 bg-slate-50 focus:bg-white px-4 py-3.5 pr-12 text-xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
+              />
+              <button
+                type="button"
+                data-clear-target="growth-target"
+                class="clear-field-btn hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg items-center justify-center"
+                aria-label="Clear Target input"
+              >&times;</button>
+            </div>
+          </div>
+
+          <!-- Input 3: Achievement -->
+          <div>
+            <label for="growth-achievement" class="block text-base font-bold text-slate-900 mb-1">
+              3. Achievement (Current Progress)
+            </label>
+            <p class="text-xs text-slate-600 mb-2">Amount completed so far this year</p>
+            <div class="relative">
+              <input
+                id="growth-achievement"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="e.g. 95000"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-emerald-600 bg-slate-50 focus:bg-white px-4 py-3.5 pr-12 text-xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
+              />
+              <button
+                type="button"
+                data-clear-target="growth-achievement"
+                class="clear-field-btn hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg items-center justify-center"
+                aria-label="Clear Achievement input"
+              >&times;</button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button
+              id="growth-calc-btn"
+              type="button"
+              class="card-press py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base shadow-sm"
+            >
+              Calculate
+            </button>
+            <button
+              id="growth-clear-btn"
+              type="button"
+              class="card-press py-3.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-base border border-slate-300"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="growth-result-card" class="bg-white rounded-2xl p-5 border-2 border-emerald-600 shadow-md space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">Your Result</h3>
+            <button
+              id="growth-copy-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold"
+            >
+              Copy Result
+            </button>
+          </div>
+
+          <!-- Main Target Growth % Box -->
+          <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-4 text-center">
+            <p class="text-sm font-bold text-emerald-950">Target Growth Percentage</p>
+            <p id="growth-percent-value" class="text-4xl font-extrabold text-emerald-800 mt-1">--</p>
+            <p id="growth-formula-step" class="text-xs font-semibold text-emerald-900 mt-2 break-words">
+              Enter Base and Target to see Growth %
+            </p>
+          </div>
+
+          <!-- Achievement Progress Box -->
+          <div id="growth-progress-section" class="space-y-3 pt-1">
+            <div class="flex items-center justify-between text-sm font-bold text-slate-800">
+              <span>Achievement vs. Target</span>
+              <span id="growth-achieve-pct" class="text-emerald-800">--</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
+              <div id="growth-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-xs font-semibold text-slate-600">Current Growth vs Base</p>
+                <p id="growth-current-vs-base" class="text-lg font-extrabold text-slate-900 mt-0.5">--</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p id="growth-remaining-label" class="text-xs font-semibold text-slate-600">Remaining to Target</p>
+                <p id="growth-remaining-value" class="text-lg font-extrabold text-slate-900 mt-0.5">--</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: BROKERAGE CALCULATOR ==================== -->
+      <section id="view-brokerage" class="view-panel hidden space-y-5" aria-label="Brokerage and Premium Calculator">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Brokerage Calculator</h2>
+            <p class="text-sm text-slate-600">Enter Premium &amp; Brokerage</p>
+          </div>
+          <button
+            id="brokerage-example-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 font-bold text-xs shrink-0"
+          >
+            Try Example
+          </button>
+        </div>
+
+        <!-- Inputs Card -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm space-y-4">
+          <!-- Input 1: Premium Amount -->
+          <div>
+            <label for="brok-premium" class="block text-base font-bold text-slate-900 mb-1">
+              1. Premium Amount
+            </label>
+            <p class="text-xs text-slate-600 mb-2">Enter the base premium amount</p>
+            <div class="relative">
+              <input
+                id="brok-premium"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="e.g. 50000"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-slate-50 focus:bg-white px-4 py-3.5 pr-12 text-xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
+              />
+              <button
+                type="button"
+                data-clear-target="brok-premium"
+                class="clear-field-btn hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg items-center justify-center"
+                aria-label="Clear Premium input"
+              >&times;</button>
+            </div>
+          </div>
+
+          <!-- Brokerage Mode Toggle -->
+          <div>
+            <p class="block text-base font-bold text-slate-900 mb-2">
+              2. How do you want to enter Brokerage?
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 border-2 border-slate-200" role="group" aria-label="Brokerage input type">
+              <button
+                id="brok-mode-amount"
+                type="button"
+                class="card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-blue-700 text-white shadow-sm"
+              >
+                Amount (Number)
+              </button>
+              <button
+                id="brok-mode-percent"
+                type="button"
+                class="card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-transparent text-slate-700 hover:bg-slate-200"
+              >
+                Percentage (%)
+              </button>
+            </div>
+          </div>
+
+          <!-- Input 2: Brokerage Value (Amount or %) -->
+          <div>
+            <label id="brok-amount-label" for="brok-amount" class="block text-base font-bold text-slate-900 mb-1">
+              Brokerage Amount
+            </label>
+            <p id="brok-amount-help" class="text-xs text-slate-600 mb-2">Enter the brokerage amount as a number</p>
+            <div class="relative">
+              <input
+                id="brok-amount"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                placeholder="e.g. 5000"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 bg-slate-50 focus:bg-white px-4 py-3.5 pr-12 text-xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
+              />
+              <button
+                type="button"
+                data-clear-target="brok-amount"
+                class="clear-field-btn hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg items-center justify-center"
+                aria-label="Clear Brokerage input"
+              >&times;</button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button
+              id="brok-calc-btn"
+              type="button"
+              class="card-press py-3.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-base shadow-sm"
+            >
+              Calculate
+            </button>
+            <button
+              id="brok-clear-btn"
+              type="button"
+              class="card-press py-3.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-base border border-slate-300"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="brok-result-card" class="bg-white rounded-2xl p-5 border-2 border-blue-600 shadow-md space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">Your Result</h3>
+            <button
+              id="brok-copy-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold"
+            >
+              Copy Result
+            </button>
+          </div>
+
+          <!-- Auto-calculated Total Amount -->
+          <div class="rounded-2xl bg-slate-100 border-2 border-slate-300 p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-base font-bold text-slate-800">Total Amount</p>
+            </div>
+            <p id="brok-total-value" class="text-2xl font-extrabold text-slate-900 text-right">--</p>
+          </div>
+
+          <!-- Primary Highlight Result Box -->
+          <div class="rounded-2xl bg-blue-50 border-2 border-blue-200 p-4 text-center">
+            <p id="brok-primary-label" class="text-sm font-bold text-blue-950">Brokerage Percentage</p>
+            <p id="brok-percent-value" class="text-4xl font-extrabold text-blue-800 mt-1">--</p>
+            <p id="brok-formula-step" class="text-xs font-semibold text-blue-900 mt-2 break-words">
+              Enter Premium and Brokerage to calculate
+            </p>
+          </div>
+
+          <!-- Secondary Breakdown Tiles (Always shows both Amount and %) -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-xs font-semibold text-slate-600">Brokerage Amount</p>
+              <p id="brok-calc-amount-value" class="text-lg font-extrabold text-slate-900 mt-0.5">--</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <p class="text-xs font-semibold text-slate-600">Brokerage %</p>
+              <p id="brok-calc-pct-value" class="text-lg font-extrabold text-blue-800 mt-0.5">--</p>
+            </div>
+          </div>
+
+          <!-- Visual Share Breakdown -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span id="brok-premium-share-label">Premium Share: --</span>
+              <span id="brok-share-label">Brokerage Share: --</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-200 overflow-hidden flex border border-slate-300">
+              <div id="brok-bar-premium" class="h-full bg-slate-500 transition-all duration-300" style="width: 0%"></div>
+              <div id="brok-bar-brokerage" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold shadow-lg opacity-0 transition-opacity duration-200 whitespace-nowrap"
+    ></div>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav
+      aria-label="Main Navigation"
+      class="fixed sm:absolute bottom-0 left-0 right-0 z-30 bg-white border-t-2 border-slate-200 px-2 py-2 grid grid-cols-3 gap-1.5 max-w-md mx-auto"
+    >
+      <button
+        id="nav-home"
+        type="button"
+        data-nav="home"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl font-bold text-xs gap-1"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button
+        id="nav-growth"
+        type="button"
+        data-nav="growth"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl font-bold text-xs gap-1"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7h6v6" />
+        </svg>
+        <span>Growth %</span>
+      </button>
+
+      <button
+        id="nav-brokerage"
+        type="button"
+        data-nav="brokerage"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl font-bold text-xs gap-1"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19" />
+          <circle cx="7.5" cy="7.5" r="2.5" />
+          <circle cx="16.5" cy="16.5" r="2.5" />
+        </svg>
+        <span>Brokerage %</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- State ----------
+      const FONT_MODES = [
+        { key: 'font-normal', label: 'Normal' },
+        { key: 'font-large', label: 'Large' },
+        { key: 'font-xlarge', label: 'Extra Large' }
+      ];
+
+      let state = {
+        view: 'home',
+        fontIndex: 1, // Default to Large for easy senior-friendly reading
+        brokerageMode: 'amount' // 'amount' or 'percent'
+      };
+
+      // ---------- DOM Elements ----------
+      const htmlEl = document.documentElement;
+      const headerBackBtn = document.getElementById('header-back-btn');
+      const headerBrand = document.getElementById('header-brand');
+      const fontSizeBtn = document.getElementById('font-size-btn');
+      const fontSizeLabel = document.getElementById('font-size-label');
+      const toastEl = document.getElementById('toast');
+
+      const views = {
+        home: document.getElementById('view-home'),
+        growth: document.getElementById('view-growth'),
+        brokerage: document.getElementById('view-brokerage')
+      };
+
+      const navButtons = document.querySelectorAll('.nav-btn');
+
+      // Growth inputs & outputs
+      const growthBaseInput = document.getElementById('growth-base');
+      const growthTargetInput = document.getElementById('growth-target');
+      const growthAchieveInput = document.getElementById('growth-achievement');
+      const growthResultCard = document.getElementById('growth-result-card');
+      const growthPercentValue = document.getElementById('growth-percent-value');
+      const growthFormulaStep = document.getElementById('growth-formula-step');
+      const growthAchievePct = document.getElementById('growth-achieve-pct');
+      const growthProgressBar = document.getElementById('growth-progress-bar');
+      const growthCurrentVsBase = document.getElementById('growth-current-vs-base');
+      const growthRemainingLabel = document.getElementById('growth-remaining-label');
+      const growthRemainingValue = document.getElementById('growth-remaining-value');
+
+      // Brokerage inputs & outputs
+      const brokPremiumInput = document.getElementById('brok-premium');
+      const brokAmountInput = document.getElementById('brok-amount');
+      const brokModeAmountBtn = document.getElementById('brok-mode-amount');
+      const brokModePercentBtn = document.getElementById('brok-mode-percent');
+      const brokAmountLabel = document.getElementById('brok-amount-label');
+      const brokAmountHelp = document.getElementById('brok-amount-help');
+      const brokPrimaryLabel = document.getElementById('brok-primary-label');
+      const brokResultCard = document.getElementById('brok-result-card');
+      const brokTotalValue = document.getElementById('brok-total-value');
+      const brokPercentValue = document.getElementById('brok-percent-value');
+      const brokFormulaStep = document.getElementById('brok-formula-step');
+      const brokCalcAmountValue = document.getElementById('brok-calc-amount-value');
+      const brokCalcPctValue = document.getElementById('brok-calc-pct-value');
+      const brokPremiumShareLabel = document.getElementById('brok-premium-share-label');
+      const brokShareLabel = document.getElementById('brok-share-label');
+      const brokBarPremium = document.getElementById('brok-bar-premium');
+      const brokBarBrokerage = document.getElementById('brok-bar-brokerage');
+
+      // ---------- Helpers ----------
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2000);
+      }
+
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) return '--';
+        return new Intl.NumberFormat('en-IN', {
+          maximumFractionDigits: 2
+        }).format(num);
+      }
+
+      function formatPercent(num, showPlus) {
+        if (!Number.isFinite(num)) return '--';
+        const sign = showPlus && num > 0 ? '+' : '';
+        return sign + num.toFixed(2) + '%';
+      }
+
+      function parseNum(inputEl) {
+        const raw = inputEl.value.trim();
+        if (raw === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function updateClearButtons() {
+        document.querySelectorAll('.clear-field-btn').forEach(function (btn) {
+          const targetId = btn.getAttribute('data-clear-target');
+          const input = document.getElementById(targetId);
+          if (input && input.value.trim() !== '') {
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+          } else {
+            btn.classList.add('hidden');
+            btn.classList.remove('flex');
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Result copied!');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Result copied!');
+        } catch (e) {
+          showToast('Could not copy automatically');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function pulseCard(el) {
+        el.classList.remove('result-pop');
+        void el.offsetWidth;
+        el.classList.add('result-pop');
+      }
+
+      // ---------- Font Size Mode ----------
+      function applyFontSize(index) {
+        state.fontIndex = index % FONT_MODES.length;
+        FONT_MODES.forEach(function (m) {
+          htmlEl.classList.remove(m.key);
+        });
+        const mode = FONT_MODES[state.fontIndex];
+        htmlEl.classList.add(mode.key);
+        fontSizeLabel.textContent = mode.label;
+        try {
+          localStorage.setItem('easycalc_font_index', String(state.fontIndex));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // ---------- Navigation ----------
+      function setView(viewName) {
+        if (!views[viewName]) return;
+        state.view = viewName;
+
+        Object.keys(views).forEach(function (key) {
+          if (key === viewName) {
+            views[key].classList.remove('hidden');
+          } else {
+            views[key].classList.add('hidden');
+          }
+        });
+
+        // Header Back button visibility
+        if (viewName === 'home') {
+          headerBackBtn.classList.add('hidden');
+          headerBackBtn.classList.remove('flex');
+          headerBrand.classList.remove('hidden');
+          headerBrand.classList.add('flex');
+        } else {
+          headerBackBtn.classList.remove('hidden');
+          headerBackBtn.classList.add('flex');
+          headerBrand.classList.add('hidden');
+          headerBrand.classList.remove('flex');
+        }
+
+        // Bottom Nav active styling
+        navButtons.forEach(function (btn) {
+          const target = btn.getAttribute('data-nav');
+          const isActive = target === viewName;
+          btn.classList.remove(
+            'bg-slate-900', 'text-white',
+            'bg-emerald-700', 'bg-blue-700',
+            'text-slate-600', 'hover:bg-slate-100'
+          );
+          if (isActive) {
+            if (target === 'growth') {
+              btn.classList.add('bg-emerald-700', 'text-white');
+            } else if (target === 'brokerage') {
+              btn.classList.add('bg-blue-700', 'text-white');
+            } else {
+              btn.classList.add('bg-slate-900', 'text-white');
+            }
+          } else {
+            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------- Calculator 1: Growth & Target ----------
+      function calculateGrowth(triggerHighlight) {
+        updateClearButtons();
+
+        const base = parseNum(growthBaseInput);
+        const target = parseNum(growthTargetInput);
+        const achieve = parseNum(growthAchieveInput);
+
+        // Target Growth % = ((target - base) / base) * 100
+        if (base === null || target === null) {
+          growthPercentValue.textContent = '--';
+          growthPercentValue.className = 'text-4xl font-extrabold text-emerald-800 mt-1';
+          growthFormulaStep.textContent = 'Enter Base (Last Year) and Target (This Year)';
+        } else if (base === 0) {
+          growthPercentValue.textContent = 'N/A';
+          growthPercentValue.className = 'text-3xl font-extrabold text-amber-800 mt-1';
+          growthFormulaStep.textContent = 'Base (Last Year) must be greater than 0.';
+        } else {
+          const growthPct = ((target - base) / base) * 100;
+          growthPercentValue.textContent = formatPercent(growthPct, true);
+          growthPercentValue.className = growthPct < 0
+            ? 'text-4xl font-extrabold text-rose-700 mt-1'
+            : 'text-4xl font-extrabold text-emerald-800 mt-1';
+          growthFormulaStep.textContent = '';
+        }
+
+        // Achievement vs Target
+        if (achieve !== null && target !== null && target !== 0) {
+          const achievePct = (achieve / target) * 100;
+          growthAchievePct.textContent = formatPercent(achievePct, false);
+          const clampedBar = Math.max(0, Math.min(100, achievePct));
+          growthProgressBar.style.width = clampedBar + '%';
+        } else {
+          growthAchievePct.textContent = '--';
+          growthProgressBar.style.width = '0%';
+        }
+
+        // Current Growth vs Base
+        if (achieve !== null && base !== null && base !== 0) {
+          const currGrowth = ((achieve - base) / base) * 100;
+          growthCurrentVsBase.textContent = formatPercent(currGrowth, true);
+          growthCurrentVsBase.className = currGrowth < 0
+            ? 'text-lg font-extrabold text-rose-700 mt-0.5'
+            : 'text-lg font-extrabold text-emerald-800 mt-0.5';
+        } else {
+          growthCurrentVsBase.textContent = '--';
+          growthCurrentVsBase.className = 'text-lg font-extrabold text-slate-900 mt-0.5';
+        }
+
+        // Remaining to Target
+        if (achieve !== null && target !== null) {
+          const diff = target - achieve;
+          if (diff > 0) {
+            growthRemainingLabel.textContent = 'Remaining to Target';
+            growthRemainingValue.textContent = formatNumber(diff);
+            growthRemainingValue.className = 'text-lg font-extrabold text-slate-900 mt-0.5';
+          } else if (diff === 0) {
+            growthRemainingLabel.textContent = 'Target Status';
+            growthRemainingValue.textContent = 'Target Met!';
+            growthRemainingValue.className = 'text-lg font-extrabold text-emerald-800 mt-0.5';
+          } else {
+            growthRemainingLabel.textContent = 'Above Target By';
+            growthRemainingValue.textContent = '+' + formatNumber(Math.abs(diff));
+            growthRemainingValue.className = 'text-lg font-extrabold text-emerald-800 mt-0.5';
+          }
+        } else {
+          growthRemainingLabel.textContent = 'Remaining to Target';
+          growthRemainingValue.textContent = '--';
+          growthRemainingValue.className = 'text-lg font-extrabold text-slate-900 mt-0.5';
+        }
+
+        if (triggerHighlight) {
+          pulseCard(growthResultCard);
+          growthResultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      // ---------- Calculator 2: Brokerage & Premium ----------
+      function setBrokerageMode(mode) {
+        state.brokerageMode = mode === 'percent' ? 'percent' : 'amount';
+        const isPercent = state.brokerageMode === 'percent';
+
+        if (isPercent) {
+          brokModePercentBtn.className = 'card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-blue-700 text-white shadow-sm';
+          brokModeAmountBtn.className = 'card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-transparent text-slate-700 hover:bg-slate-200';
+          brokAmountLabel.textContent = 'Brokerage Percentage (%)';
+          brokAmountHelp.textContent = 'Enter the brokerage % of the premium';
+          brokAmountInput.placeholder = 'e.g. 10';
+          brokPrimaryLabel.textContent = 'Brokerage Amount';
+        } else {
+          brokModeAmountBtn.className = 'card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-blue-700 text-white shadow-sm';
+          brokModePercentBtn.className = 'card-press py-3 px-3 rounded-xl font-extrabold text-sm bg-transparent text-slate-700 hover:bg-slate-200';
+          brokAmountLabel.textContent = 'Brokerage Amount';
+          brokAmountHelp.textContent = 'Enter the brokerage amount as a number';
+          brokAmountInput.placeholder = 'e.g. 5000';
+          brokPrimaryLabel.textContent = 'Brokerage Percentage';
+        }
+
+        calculateBrokerage(false);
+      }
+
+      function calculateBrokerage(triggerHighlight) {
+        updateClearButtons();
+
+        const premium = parseNum(brokPremiumInput);
+        const inputVal = parseNum(brokAmountInput);
+        const isPercent = state.brokerageMode === 'percent';
+
+        if (premium === null && inputVal === null) {
+          brokTotalValue.textContent = '--';
+          brokPercentValue.textContent = '--';
+          brokPercentValue.className = 'text-4xl font-extrabold text-blue-800 mt-1';
+          brokFormulaStep.textContent = isPercent
+            ? 'Enter Premium and Brokerage % to calculate'
+            : 'Enter Premium and Brokerage Amount to calculate';
+          brokCalcAmountValue.textContent = '--';
+          brokCalcPctValue.textContent = '--';
+          brokPremiumShareLabel.textContent = 'Premium Share: --';
+          brokShareLabel.textContent = 'Brokerage Share: --';
+          brokBarPremium.style.width = '0%';
+          brokBarBrokerage.style.width = '0%';
+          return;
+        }
+
+        const pVal = premium === null ? 0 : premium;
+        const enteredVal = inputVal === null ? 0 : inputVal;
+
+        let bAmount = 0;
+        let bPct = null;
+
+        if (isPercent) {
+          bPct = enteredVal;
+          bAmount = (pVal * bPct) / 100;
+          const total = pVal + bAmount;
+
+          brokTotalValue.textContent = formatNumber(total);
+          brokCalcAmountValue.textContent = formatNumber(bAmount);
+          brokCalcPctValue.textContent = formatPercent(bPct, false);
+
+          brokPercentValue.textContent = formatNumber(bAmount);
+          brokPercentValue.className = 'text-4xl font-extrabold text-blue-800 mt-1';
+          brokFormulaStep.textContent = '';
+
+          if (pVal > 0 && bAmount >= 0 && total > 0) {
+            const premShare = (pVal / total) * 100;
+            const brokShare = (bAmount / total) * 100;
+            brokPremiumShareLabel.textContent = 'Premium of Total: ' + premShare.toFixed(1) + '%';
+            brokShareLabel.textContent = 'Brokerage of Total: ' + brokShare.toFixed(1) + '%';
+            brokBarPremium.style.width = premShare + '%';
+            brokBarBrokerage.style.width = brokShare + '%';
+          } else {
+            brokPremiumShareLabel.textContent = 'Premium: ' + formatNumber(pVal);
+            brokShareLabel.textContent = 'Brokerage: ' + formatNumber(bAmount);
+            brokBarPremium.style.width = '0%';
+            brokBarBrokerage.style.width = '0%';
+          }
+        } else {
+          bAmount = enteredVal;
+          const total = pVal + bAmount;
+
+          brokTotalValue.textContent = formatNumber(total);
+          brokCalcAmountValue.textContent = formatNumber(bAmount);
+
+          if (pVal === 0) {
+            brokCalcPctValue.textContent = 'N/A';
+            brokPercentValue.textContent = 'N/A';
+            brokPercentValue.className = 'text-3xl font-extrabold text-amber-800 mt-1';
+            brokFormulaStep.textContent = 'Premium Amount must be greater than 0.';
+            brokPremiumShareLabel.textContent = 'Premium Share: --';
+            brokShareLabel.textContent = 'Brokerage Share: --';
+            brokBarPremium.style.width = '0%';
+            brokBarBrokerage.style.width = '0%';
+          } else {
+            bPct = (bAmount / pVal) * 100;
+            brokCalcPctValue.textContent = formatPercent(bPct, false);
+            brokPercentValue.textContent = formatPercent(bPct, false);
+            brokPercentValue.className = 'text-4xl font-extrabold text-blue-800 mt-1';
+            brokFormulaStep.textContent = '';
+
+            if (pVal > 0 && bAmount >= 0 && total > 0) {
+              const premShare = (pVal / total) * 100;
+              const brokShare = (bAmount / total) * 100;
+              brokPremiumShareLabel.textContent = 'Premium of Total: ' + premShare.toFixed(1) + '%';
+              brokShareLabel.textContent = 'Brokerage of Total: ' + brokShare.toFixed(1) + '%';
+              brokBarPremium.style.width = premShare + '%';
+              brokBarBrokerage.style.width = brokShare + '%';
+            } else {
+              brokPremiumShareLabel.textContent = 'Premium: ' + formatNumber(pVal);
+              brokShareLabel.textContent = 'Brokerage: ' + formatNumber(bAmount);
+              brokBarPremium.style.width = '0%';
+              brokBarBrokerage.style.width = '0%';
+            }
+          }
+        }
+
+        if (triggerHighlight) {
+          pulseCard(brokResultCard);
+          brokResultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      document.getElementById('open-growth-btn').addEventListener('click', function () {
+        setView('growth');
+      });
+
+      document.getElementById('open-brokerage-btn').addEventListener('click', function () {
+        setView('brokerage');
+      });
+
+      headerBackBtn.addEventListener('click', function () {
+        setView('home');
+      });
+
+      navButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setView(btn.getAttribute('data-nav'));
+        });
+      });
+
+      fontSizeBtn.addEventListener('click', function () {
+        applyFontSize(state.fontIndex + 1);
+        showToast('Text size: ' + FONT_MODES[state.fontIndex].label);
+      });
+
+      // Individual field clear buttons
+      document.querySelectorAll('.clear-field-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-clear-target');
+          const input = document.getElementById(targetId);
+          if (input) {
+            input.value = '';
+            input.focus();
+            if (targetId.startsWith('growth-')) {
+              calculateGrowth(false);
+            } else {
+              calculateBrokerage(false);
+            }
+          }
+        });
+      });
+
+      // Growth calculator events
+      [growthBaseInput, growthTargetInput, growthAchieveInput].forEach(function (el) {
+        el.addEventListener('input', function () {
+          calculateGrowth(false);
+        });
+      });
+
+      document.getElementById('growth-calc-btn').addEventListener('click', function () {
+        calculateGrowth(true);
+      });
+
+      document.getElementById('growth-clear-btn').addEventListener('click', function () {
+        growthBaseInput.value = '';
+        growthTargetInput.value = '';
+        growthAchieveInput.value = '';
+        calculateGrowth(false);
+        showToast('Cleared all fields');
+      });
+
+      document.getElementById('growth-example-btn').addEventListener('click', function () {
+        growthBaseInput.value = '100000';
+        growthTargetInput.value = '125000';
+        growthAchieveInput.value = '95000';
+        calculateGrowth(true);
+        showToast('Example loaded');
+      });
+
+      document.getElementById('growth-copy-btn').addEventListener('click', function () {
+        const base = parseNum(growthBaseInput);
+        const target = parseNum(growthTargetInput);
+        const achieve = parseNum(growthAchieveInput);
+        if (base === null && target === null) {
+          showToast('Enter numbers first');
+          return;
+        }
+        const lines = [
+          'Growth Calculator Result',
+          'Base (Last Year): ' + (base !== null ? formatNumber(base) : '--'),
+          'Target (This Year): ' + (target !== null ? formatNumber(target) : '--'),
+          'Achievement: ' + (achieve !== null ? formatNumber(achieve) : '--'),
+          'Target Growth %: ' + growthPercentValue.textContent,
+          'Achievement % of Target: ' + growthAchievePct.textContent
+        ];
+        copyText(lines.join('\n'));
+      });
+
+      // Brokerage calculator events
+      [brokPremiumInput, brokAmountInput].forEach(function (el) {
+        el.addEventListener('input', function () {
+          calculateBrokerage(false);
+        });
+      });
+
+      document.getElementById('brok-calc-btn').addEventListener('click', function () {
+        calculateBrokerage(true);
+      });
+
+      document.getElementById('brok-clear-btn').addEventListener('click', function () {
+        brokPremiumInput.value = '';
+        brokAmountInput.value = '';
+        calculateBrokerage(false);
+        showToast('Cleared all fields');
+      });
+
+      brokModeAmountBtn.addEventListener('click', function () {
+        setBrokerageMode('amount');
+      });
+
+      brokModePercentBtn.addEventListener('click', function () {
+        setBrokerageMode('percent');
+      });
+
+      document.getElementById('brokerage-example-btn').addEventListener('click', function () {
+        brokPremiumInput.value = '50000';
+        brokAmountInput.value = state.brokerageMode === 'percent' ? '10' : '5000';
+        calculateBrokerage(true);
+        showToast('Example loaded');
+      });
+
+      document.getElementById('brok-copy-btn').addEventListener('click', function () {
+        const premium = parseNum(brokPremiumInput);
+        const entered = parseNum(brokAmountInput);
+        if (premium === null && entered === null) {
+          showToast('Enter numbers first');
+          return;
+        }
+        const lines = [
+          'Brokerage Calculator Result',
+          'Premium Amount: ' + (premium !== null ? formatNumber(premium) : '0'),
+          'Brokerage Amount: ' + brokCalcAmountValue.textContent,
+          'Brokerage %: ' + brokCalcPctValue.textContent,
+          'Total Amount: ' + brokTotalValue.textContent
+        ];
+        copyText(lines.join('\n'));
+      });
+
+      // ---------- Init ----------
+      try {
+        const savedFont = localStorage.getItem('easycalc_font_index');
+        if (savedFont !== null && Number.isInteger(Number(savedFont))) {
+          state.fontIndex = Math.max(0, Math.min(FONT_MODES.length - 1, Number(savedFont)));
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      applyFontSize(state.fontIndex);
+      setView('home');
+      setBrokerageMode('amount');
+      calculateGrowth(false);
+    })();
+  </script>
+</body>
+</html>
